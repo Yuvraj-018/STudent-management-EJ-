@@ -1,259 +1,229 @@
-🎓 Student Management REST API
+# 🎓 Student Management REST API
 
-A robust Java and Spring Boot REST API for managing students and their associated courses. The application leverages Spring Data JPA for MySQL persistence, Jakarta Bean Validation for request integrity, and Spring Security (HTTP Basic) to protect endpoints.
+A robust **Student Management REST API** built using Java 21 and Spring Boot. The application provides RESTful endpoints to manage students and their associated courses, with persistent MySQL storage, request validation, and endpoint security.
 
-📑 Table of Contents
+Built with **Spring Data JPA, Hibernate, Jakarta Bean Validation, and Spring Security**, this project demonstrates core backend development concepts, including CRUD operations, relational data modeling, pagination, sorting, exception handling, and HTTP Basic Authentication.
 
-🛠 Tech Stack
+---
 
-📋 Prerequisites
+## 📑 Table of Contents
 
-⚙️ Database & App Configuration
+- [Tech Stack](#-tech-stack)
+- [Prerequisites](#-prerequisites)
+- [Database & Configuration](#-database--configuration)
+- [Running the Application](#-running-the-application)
+- [API Overview](#-api-overview)
+- [Architecture](#-architecture)
+- [Data Model](#-data-model)
+- [Request Lifecycle & Implementation](#-request-lifecycle--implementation)
+- [Running Tests](#-running-tests)
+- [Learning Outcomes](#-learning-outcomes)
 
-🚀 Running the Application
+---
 
-📡 API Overview
+## 🛠 Tech Stack
 
-🏗 Architecture
+| Technology | Purpose |
+|---|---|
+| Java 21 | Programming Language |
+| Spring Boot 4.1.1 | Application Framework |
+| Spring MVC | REST API Development |
+| Spring Data JPA | Database Access & ORM Integration |
+| Hibernate | Object-Relational Mapping |
+| MySQL | Relational Database |
+| Jakarta Bean Validation | Request Validation |
+| Spring Security | HTTP Basic Authentication |
+| Maven Wrapper | Build & Dependency Management |
+| JUnit & Spring Boot Test | Automated Testing |
 
-🗄 Data Model
+---
 
-🔄 Request Lifecycle & Implementation
+## 📋 Prerequisites
 
-🧪 Running Tests
+Before running the application, ensure you have:
 
-🎯 Learning Outcomes
+- **JDK 21** or higher
+- **MySQL Server** installed and running
+- A MySQL account with database creation and modification permissions
 
-🛠 Tech Stack
+> **Note:** Maven does not need to be installed globally. The project includes the Maven Wrapper (`mvnw` / `mvnw.cmd`).
 
-Language: Java 21
+---
 
-Framework: Spring Boot 4.1.1 (Spring MVC)
+## ⚙️ Database & Configuration
 
-Data Persistence: Spring Data JPA & Hibernate
+### 1. Create the Database
 
-Database: MySQL
+Execute the following SQL command in MySQL:
 
-Validation: Jakarta Bean Validation
-
-Security: Spring Security (HTTP Basic Authentication)
-
-Build Tool: Maven (via included Maven Wrapper)
-
-📋 Prerequisites
-
-Before running the project locally, ensure you have the following installed:
-
-JDK 21 or higher
-
-MySQL Server running locally
-
-A MySQL account with permissions to create and modify tables
-
-Note: Maven does not need to be installed globally; this project includes the Maven Wrapper (mvnw / mvnw.cmd).
-
-⚙️ Database & App Configuration
-
-Create the MySQL Database:
-
+```sql
 CREATE DATABASE studentdb;
+```
 
+### 2. Configure Application Properties
 
-Configure Application Properties:
-Open src/main/resources/application.properties and update the MySQL URL, username, and password to match your local environment (default URL points to localhost:3306/studentdb).
+Navigate to:
 
-[!WARNING]
-Security Best Practice: Never commit real database or application credentials to version control. Use local-only configuration files or environment-specific secret management.
+`src/main/resources/application.properties`
 
-Default Runtime Settings
+Update the database connection details according to your local MySQL configuration.
 
-Server Port: 8081
+Example:
 
-Schema Management: Hibernate is set to spring.jpa.hibernate.ddl-auto=update to automatically update database tables.
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/studentdb
+spring.datasource.username=your_username
+spring.datasource.password=your_password
 
-SQL Logging: Enabled during development for query visibility.
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
 
-🚀 Running the Application
+server.port=8081
+```
 
-From the project root directory, run the application using the Maven Wrapper:
+> [!WARNING]
+> **Security Best Practice:** Never commit actual database credentials or application secrets to version control. Use environment variables or externalized configuration for sensitive values.
 
-Windows (PowerShell):
+### Default Runtime Settings
 
+| Configuration | Value |
+|---|---|
+| Server Port | `8081` |
+| Database | `studentdb` |
+| Schema Management | `update` |
+| SQL Logging | Enabled |
+| Authentication | HTTP Basic |
+
+---
+
+## 🚀 Running the Application
+
+Clone the repository:
+
+```bash
+git clone <your-repository-url>
+cd <project-directory>
+```
+
+Run the application using the Maven Wrapper.
+
+**Windows (PowerShell):**
+
+```powershell
 .\mvnw.cmd spring-boot:run
+```
 
+**macOS / Linux:**
 
-macOS / Linux:
-
+```bash
 ./mvnw spring-boot:run
+```
 
+Once the application starts successfully, the API will be available at:
 
-Once startup completes, the API will be accessible at http://localhost:8081.
+**http://localhost:8081**
 
-[!NOTE]
+> [!NOTE]
+> - `GET /hello` is publicly accessible without authentication.
+> - All other endpoints require HTTP Basic Authentication.
+> - Use the credentials configured in your application properties.
+> - Change default credentials before deploying outside a local development environment.
 
-GET /hello is publicly accessible without authentication.
+---
 
-All other endpoints require HTTP Basic Authentication using the credentials defined in application.properties. Be sure to change the default credentials before deploying outside a local learning environment.
+## 📡 API Overview
 
-📡 API Overview
+The API communicates using `application/json`.
 
-The API communicates using application/json. Except for GET /hello, include your HTTP Basic credentials with every request (avoid placing plain-text passwords in shared terminal histories).
+Except for `GET /hello`, all endpoints require HTTP Basic Authentication.
 
-Endpoints Reference
+### Endpoints Reference
 
-Method
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| GET | `/hello` | ❌ Public | Public health/example message |
+| GET | `/student` | ✅ Required | Return a sample student (not persisted) |
+| GET | `/students` | ✅ Required | Retrieve all students |
+| GET | `/students/{id}` | ✅ Required | Retrieve a student by ID |
+| POST | `/students` | ✅ Required | Create a new student |
+| PUT | `/students/{id}` | ✅ Required | Update student name and email |
+| DELETE | `/students/{id}` | ✅ Required | Delete a student and associated courses |
+| GET | `/students/page` | ✅ Required | Retrieve paginated students |
+| GET | `/students/sort/name` | ✅ Required | Retrieve students sorted by name |
+| GET | `/students/search/name/{name}` | ✅ Required | Search by exact name |
+| GET | `/students/search/name/contains/{keyword}` | ✅ Required | Search names containing a keyword |
+| GET | `/students/search/email/{email}` | ✅ Required | Search by exact email |
+| GET | `/courses` | ✅ Required | Retrieve all courses |
+| POST | `/students/{studentId}/courses` | ✅ Required | Enroll a student in a course |
 
-Endpoint
+### Example Requests
 
-Auth Required
+#### 1. Create a Student
 
-Purpose
+**POST** `/students`
 
-GET
+Request Body:
 
-/hello
-
-❌
-
-Public health / example message
-
-GET
-
-/student
-
-✅
-
-Return a sample student (not persisted)
-
-GET
-
-/students
-
-✅
-
-List all students
-
-GET
-
-/students/{id}
-
-✅
-
-Get a specific student by ID
-
-POST
-
-/students
-
-✅
-
-Create a new student
-
-PUT
-
-/students/{id}
-
-✅
-
-Update an existing student's name and email
-
-DELETE
-
-/students/{id}
-
-✅
-
-Delete a student (cascades to courses)
-
-GET
-
-/students/page
-
-✅
-
-List students using Spring pagination
-
-GET
-
-/students/sort/name
-
-✅
-
-List students sorted by name
-
-GET
-
-/students/search/name/{name}
-
-✅
-
-Find students by exact name
-
-GET
-
-/students/search/name/contains/{keyword}
-
-✅
-
-Find students whose names contain a keyword
-
-GET
-
-/students/search/email/{email}
-
-✅
-
-Find students by exact email
-
-GET
-
-/courses
-
-✅
-
-List all courses
-
-POST
-
-/students/{studentId}/courses
-
-✅
-
-Enroll a student in a new course
-
-Example Payloads
-
-1. Create a Student (POST /students)
-
-Both name and email are required, and email must be valid. Invalid inputs return 400 Bad Request with field-level error details.
-
+```json
 {
   "name": "Asha Patel",
   "email": "asha@example.com"
 }
+```
 
+Both fields are mandatory, and the email must follow a valid email format.
 
-2. Add a Course to a Student (POST /students/{studentId}/courses)
+Invalid requests return `400 Bad Request` with field-level validation errors.
 
-Associates the course with the specified {studentId}. Returns 404 Not Found if the student does not exist.
+#### 2. Add a Course to a Student
 
+**POST** `/students/{studentId}/courses`
+
+Request Body:
+
+```json
 {
   "courseName": "Database Systems",
   "credits": 3
 }
+```
 
+Associates a new course with the specified student.
 
-3. Pagination & Sorting (GET /students/page)
+Returns `404 Not Found` if the requested student does not exist.
 
-Supports standard Spring Data query parameters (zero-indexed page numbers):
+#### 3. Pagination & Sorting
 
+**GET** `/students/page`
+
+Supports standard Spring Data pagination and sorting parameters.
+
+Example:
+
+```http
 GET /students/page?page=0&size=10&sort=name,asc
+```
 
+| Parameter | Description |
+|---|---|
+| `page` | Zero-indexed page number |
+| `size` | Number of records per page |
+| `sort` | Field and sorting direction |
 
-🏗 Architecture
+Example sorting options:
 
-The application enforces a clean separation of concerns across security, web routing, data access, and persistence layers:
+```http
+/students/page?page=0&size=5&sort=name,asc
+/students/page?page=0&size=5&sort=name,desc
+```
 
+---
+
+## 🏗 Architecture
+
+The application follows a layered architecture that separates security, request handling, data access, and persistence responsibilities.
+
+```mermaid
 flowchart LR
     Client["API Client"]
     Security["Spring Security<br/>(HTTP Basic)"]
@@ -267,39 +237,56 @@ flowchart LR
     Controller --> Repositories
     Repositories --> Entities
     Entities --> Database
+```
 
+### Layer Responsibilities
 
-Security Layer: Intercepts and authenticates incoming requests before they reach the controller.
+| Layer | Responsibility |
+|---|---|
+| Security Layer | Authenticates incoming requests before controller execution |
+| Controller Layer | Handles HTTP requests and returns API responses |
+| Repository Layer | Provides database operations through Spring Data JPA |
+| Entity Layer | Defines domain objects and relational mappings |
+| Database Layer | Stores persistent student and course records |
 
-Controller Layer: Translates HTTP requests into application actions and formats responses.
+---
 
-Repository Layer: Abstracts database operations without requiring boilerplate SQL.
+## 🗄 Data Model
 
-Entity / ORM Layer: Maps Java domain objects to relational database tables via Hibernate.
+The application uses a **One-to-Many relationship** between Student and Course entities.
 
-🗄 Data Model
+- One student can enroll in multiple courses.
+- Each course belongs to exactly one student.
+- The `student_id` foreign key maintains the relationship.
+- Deleting a student automatically deletes their associated courses through JPA cascade and orphan-removal configuration.
 
-The domain uses a One-to-Many relationship: one Student can enroll in multiple Course records, while each Course belongs to a single Student via a foreign key (student_id). Deleting a student automatically deletes their associated courses via JPA cascade and orphan-removal rules.
+### Entity Relationship Diagram
 
+```mermaid
 erDiagram
     STUDENT ||--o{ COURSE : enrolls_in
+
     STUDENT {
         int id PK
         string name
         string email
     }
+
     COURSE {
         int id PK
         string courseName
         int credits
         int student_id FK
     }
+```
 
+---
 
-🔄 Request Lifecycle & Implementation
+## 🔄 Request Lifecycle & Implementation
 
-The sequence diagram below illustrates how a POST /students request flows through authentication, validation, exception handling, and persistence:
+The following sequence diagram illustrates how a `POST /students` request moves through the application, from authentication and validation to database persistence.
 
+```mermaid
 sequenceDiagram
     actor Client
     participant Security as Spring Security
@@ -312,6 +299,7 @@ sequenceDiagram
     Client->>Security: POST /students + JSON + Credentials
     Security->>Controller: Authenticated request
     Controller->>Validation: Bind and validate name & email
+
     alt Request is valid
         Validation->>Controller: Validated request
         Controller->>Repository: Save student
@@ -323,55 +311,83 @@ sequenceDiagram
         Validation-->>Advice: Field validation errors
         Advice-->>Client: 400 Bad Request + Error JSON
     end
+```
 
+### Key Components
 
-Key Components
+| Component | Responsibility |
+|---|---|
+| `StudentManagementApplication` | Main Spring Boot entry point that initializes the application context |
+| `Student` | JPA entity representing student records |
+| `Course` | JPA entity representing courses and their relationship with students |
+| `StudentRepository` | Provides student CRUD operations and derived query methods |
+| `CourseRepository` | Handles course persistence and retrieval |
+| `HelloController` | Maps REST endpoints to application operations |
+| `GlobalExceptionHandler` | Handles validation exceptions and returns structured JSON errors |
+| `SecurityConfig` | Configures HTTP Basic authentication and public endpoint access |
 
-StudentManagementApplication: The Spring Boot entry point that initializes the application context.
+### Implementation Highlights
 
-Student & Course: JPA entities defining persisted fields and the @OneToMany / @ManyToOne mapping.
+- **RESTful API Design:** Uses HTTP methods and resource-oriented endpoints for student and course management.
+- **JPA Relationships:** Implements `@OneToMany` and `@ManyToOne` mappings to maintain relational integrity.
+- **Derived Query Methods:** Uses Spring Data JPA method naming conventions for exact and partial searches.
+- **Pagination & Sorting:** Leverages Spring Data's `Pageable` and `Sort` capabilities.
+- **Request Validation:** Uses Jakarta Bean Validation annotations with `@Valid`.
+- **Global Exception Handling:** Centralizes validation error handling through `@RestControllerAdvice`.
+- **Endpoint Security:** Uses Spring Security HTTP Basic authentication with explicitly permitted public access to `GET /hello`.
 
-StudentRepository & CourseRepository: Extend JpaRepository to provide standard CRUD operations alongside derived query methods for exact and partial searches.
+---
 
-HelloController: Maps HTTP routes to Java handlers and returns appropriate HTTP status codes (e.g., 200 OK, 404 Not Found).
+## 🧪 Running Tests
 
-GlobalExceptionHandler: Intercepts @Valid Jakarta Bean Validation failures and transforms them into clean JSON error maps.
+Execute the automated test suite using the Maven Wrapper.
 
-SecurityConfig: Configures HTTP Basic authentication, permitting unauthenticated access exclusively to GET /hello.
+**Windows (PowerShell):**
 
-🧪 Running Tests
-
-Execute the automated test suite using the Maven Wrapper:
-
-Windows (PowerShell):
-
+```powershell
 .\mvnw.cmd test
+```
 
+**macOS / Linux:**
 
-macOS / Linux:
-
+```bash
 ./mvnw test
+```
 
+### Test Coverage
 
-The test suite verifies application context startup, public access to /hello, and validation error handling for malformed student requests.
+The test suite verifies:
 
-[!IMPORTANT]
-Because the integration tests connect to MySQL, ensure your local MySQL instance is running and reachable before executing tests.
+- Application context startup.
+- Public accessibility of the `/hello` endpoint.
+- Validation error handling for malformed student requests.
 
-🎯 Learning Outcomes
+> [!IMPORTANT]
+> Integration tests connect to MySQL. Ensure your local MySQL instance is running and the database configuration is correct before executing the tests.
 
-Working through this project reinforces core backend engineering concepts in the Spring ecosystem:
+---
 
-[x] Building and running a Java 21 application with Spring Boot and Maven Wrapper.
+## 🎯 Learning Outcomes
 
-[x] Designing RESTful endpoints with Spring MVC annotations and HTTP semantics.
+This project reinforces essential backend engineering concepts within the Java Spring ecosystem.
 
-[x] Modeling relational data and cascading lifecycles with JPA/Hibernate.
+- [x] Building and running Java 21 applications using Spring Boot and Maven Wrapper.
+- [x] Designing RESTful APIs using Spring MVC and HTTP semantics.
+- [x] Implementing CRUD operations for relational database entities.
+- [x] Modeling entity relationships using JPA and Hibernate.
+- [x] Managing cascading operations and entity lifecycles.
+- [x] Using Spring Data JPA for derived queries, pagination, and sorting.
+- [x] Enforcing request integrity through Jakarta Bean Validation.
+- [x] Implementing centralized exception handling with `@RestControllerAdvice`.
+- [x] Securing REST endpoints using Spring Security and HTTP Basic Authentication.
+- [x] Writing automated tests using Spring Boot Test and MockMvc.
 
-[x] Leveraging Spring Data JPA for CRUD, derived search queries, pagination, and sorting.
+---
 
-[x] Enforcing input integrity with Jakarta Bean Validation and @RestControllerAdvice error handling.
+## 👨‍💻 Author
 
-[x] Securing REST APIs with Spring Security and HTTP Basic Authentication.
+Developed as a hands-on project to explore Java backend development and build a practical understanding of the Spring Boot ecosystem.
 
-[x] Writing automated endpoint and validation tests using Spring Boot Test and MockMvc.
+---
+
+⭐ If you find this project useful, consider giving it a star!
