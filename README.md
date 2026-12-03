@@ -1,84 +1,265 @@
-Student Management
-A Java and Spring Boot REST API for managing students and the courses associated with them. The application uses Spring Data JPA to persist data in MySQL and Spring Security HTTP Basic authentication to protect its API.
+🎓 Student Management REST API
 
-Technology
-Java 21
-Spring Boot 4.1.1
-Spring MVC for REST endpoints
-Spring Data JPA and Hibernate
-MySQL
-Jakarta Bean Validation
-Spring Security
-Maven
-Prerequisites
-JDK 21
+A robust Java and Spring Boot REST API for managing students and their associated courses. The application leverages Spring Data JPA for MySQL persistence, Jakarta Bean Validation for request integrity, and Spring Security (HTTP Basic) to protect endpoints.
+
+📑 Table of Contents
+
+🛠 Tech Stack
+
+📋 Prerequisites
+
+⚙️ Database & App Configuration
+
+🚀 Running the Application
+
+📡 API Overview
+
+🏗 Architecture
+
+🗄 Data Model
+
+🔄 Request Lifecycle & Implementation
+
+🧪 Running Tests
+
+🎯 Learning Outcomes
+
+🛠 Tech Stack
+
+Language: Java 21
+
+Framework: Spring Boot 4.1.1 (Spring MVC)
+
+Data Persistence: Spring Data JPA & Hibernate
+
+Database: MySQL
+
+Validation: Jakarta Bean Validation
+
+Security: Spring Security (HTTP Basic Authentication)
+
+Build Tool: Maven (via included Maven Wrapper)
+
+📋 Prerequisites
+
+Before running the project locally, ensure you have the following installed:
+
+JDK 21 or higher
+
 MySQL Server running locally
-A MySQL account with permission to create and modify tables
-Maven is not required separately; the project includes the Maven Wrapper.
 
-Configure the database
-Create the database used by the application:
+A MySQL account with permissions to create and modify tables
+
+Note: Maven does not need to be installed globally; this project includes the Maven Wrapper (mvnw / mvnw.cmd).
+
+⚙️ Database & App Configuration
+
+Create the MySQL Database:
 
 CREATE DATABASE studentdb;
-In src/main/resources/application.properties, configure the MySQL URL, username, and password for your local environment. The default URL points to localhost:3306/studentdb. Do not commit real database or application credentials; use local-only configuration or environment-specific secret management.
 
-The application listens on port 8081. Hibernate is configured to update the schema automatically (spring.jpa.hibernate.ddl-auto=update), and SQL statements are logged during development.
 
-Run the application
-From the project root in PowerShell:
+Configure Application Properties:
+Open src/main/resources/application.properties and update the MySQL URL, username, and password to match your local environment (default URL points to localhost:3306/studentdb).
+
+[!WARNING]
+Security Best Practice: Never commit real database or application credentials to version control. Use local-only configuration files or environment-specific secret management.
+
+Default Runtime Settings
+
+Server Port: 8081
+
+Schema Management: Hibernate is set to spring.jpa.hibernate.ddl-auto=update to automatically update database tables.
+
+SQL Logging: Enabled during development for query visibility.
+
+🚀 Running the Application
+
+From the project root directory, run the application using the Maven Wrapper:
+
+Windows (PowerShell):
 
 .\mvnw.cmd spring-boot:run
-When startup completes, the API is available at http://localhost:8081.
 
-The GET /hello endpoint is public. Other endpoints require HTTP Basic authentication. The configured username and password are set in application.properties; change the defaults before using the application outside a local learning environment.
 
-API overview
-The API uses JSON for student and course data. Except for GET /hello, send the configured HTTP Basic credentials with each request. Command-line clients such as curl support Basic authentication; avoid putting real passwords in shared command history.
+macOS / Linux:
 
-Method	Path	Purpose
-GET	/hello	Public health/example message
-GET	/student	Return a sample student (not persisted)
-GET	/students	List all students
-GET	/students/{id}	Get a student by ID
-POST	/students	Create a student
-PUT	/students/{id}	Update a student's name and email
-DELETE	/students/{id}	Delete a student
-GET	/students/page	List students using Spring pagination parameters
-GET	/students/sort/name	List students sorted by name
-GET	/students/search/name/{name}	Find students by exact name
-GET	/students/search/name/contains/{keyword}	Find students whose names contain a keyword
-GET	/students/search/email/{email}	Find students by exact email
-GET	/courses	List all courses
-POST	/students/{studentId}/courses	Add a course to a student
-For example, a student request body is:
+./mvnw spring-boot:run
+
+
+Once startup completes, the API will be accessible at http://localhost:8081.
+
+[!NOTE]
+
+GET /hello is publicly accessible without authentication.
+
+All other endpoints require HTTP Basic Authentication using the credentials defined in application.properties. Be sure to change the default credentials before deploying outside a local learning environment.
+
+📡 API Overview
+
+The API communicates using application/json. Except for GET /hello, include your HTTP Basic credentials with every request (avoid placing plain-text passwords in shared terminal histories).
+
+Endpoints Reference
+
+Method
+
+Endpoint
+
+Auth Required
+
+Purpose
+
+GET
+
+/hello
+
+❌
+
+Public health / example message
+
+GET
+
+/student
+
+✅
+
+Return a sample student (not persisted)
+
+GET
+
+/students
+
+✅
+
+List all students
+
+GET
+
+/students/{id}
+
+✅
+
+Get a specific student by ID
+
+POST
+
+/students
+
+✅
+
+Create a new student
+
+PUT
+
+/students/{id}
+
+✅
+
+Update an existing student's name and email
+
+DELETE
+
+/students/{id}
+
+✅
+
+Delete a student (cascades to courses)
+
+GET
+
+/students/page
+
+✅
+
+List students using Spring pagination
+
+GET
+
+/students/sort/name
+
+✅
+
+List students sorted by name
+
+GET
+
+/students/search/name/{name}
+
+✅
+
+Find students by exact name
+
+GET
+
+/students/search/name/contains/{keyword}
+
+✅
+
+Find students whose names contain a keyword
+
+GET
+
+/students/search/email/{email}
+
+✅
+
+Find students by exact email
+
+GET
+
+/courses
+
+✅
+
+List all courses
+
+POST
+
+/students/{studentId}/courses
+
+✅
+
+Enroll a student in a new course
+
+Example Payloads
+
+1. Create a Student (POST /students)
+
+Both name and email are required, and email must be valid. Invalid inputs return 400 Bad Request with field-level error details.
 
 {
   "name": "Asha Patel",
   "email": "asha@example.com"
 }
-Create a student with POST /students and Content-Type: application/json. The name and email fields are required, and the email must have a valid format. Invalid student input returns 400 Bad Request with field-level error messages. Requests to protected endpoints must include the HTTP Basic credentials configured in application.properties.
 
-Add a course with POST /students/{studentId}/courses, for example:
+
+2. Add a Course to a Student (POST /students/{studentId}/courses)
+
+Associates the course with the specified {studentId}. Returns 404 Not Found if the student does not exist.
 
 {
   "courseName": "Database Systems",
   "credits": 3
 }
-The student ID in the path determines which student the course belongs to. If the student does not exist, the endpoint returns 404 Not Found.
 
-The paginated endpoint accepts Spring's standard query parameters. For example, GET /students/page?page=0&size=10&sort=name,asc requests the first page of 10 students ordered by name. Page numbering starts at zero.
 
-Architecture
-The application separates HTTP handling, persistence operations, and database mapping into distinct layers:
+3. Pagination & Sorting (GET /students/page)
 
-Unable to render rich display
+Supports standard Spring Data query parameters (zero-indexed page numbers):
+
+GET /students/page?page=0&size=10&sort=name,asc
+
+
+🏗 Architecture
+
+The application enforces a clean separation of concerns across security, web routing, data access, and persistence layers:
 
 flowchart LR
-    Client["API client"]
-    Security["Spring Security<br/>HTTP Basic"]
-    Controller["HelloController<br/>REST endpoints"]
-    Repositories["Spring Data repositories"]
-    Entities["JPA entities"]
+    Client["API Client"]
+    Security["Spring Security<br/>(HTTP Basic)"]
+    Controller["HelloController<br/>(REST Endpoints)"]
+    Repositories["Spring Data<br/>Repositories"]
+    Entities["JPA Entities"]
     Database[("MySQL")]
 
     Client --> Security
@@ -86,16 +267,19 @@ flowchart LR
     Controller --> Repositories
     Repositories --> Entities
     Entities --> Database
-The controller translates web requests into application operations. The repositories provide data access without requiring handwritten SQL for common CRUD and search operations. JPA/Hibernate maps Java entities to database rows. Security checks requests before they reach the controller.
 
-Data model
-One student can be associated with multiple courses. Each course belongs to one student; the relationship is represented by a foreign key on the course side. Removing a student also removes its associated courses through the configured cascade and orphan-removal behavior.
 
-Unable to render rich display
+Security Layer: Intercepts and authenticates incoming requests before they reach the controller.
 
-svg element not in render tree
+Controller Layer: Translates HTTP requests into application actions and formats responses.
 
-For more information, see https://docs.github.com/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-mermaid-diagrams
+Repository Layer: Abstracts database operations without requiring boilerplate SQL.
+
+Entity / ORM Layer: Maps Java domain objects to relational database tables via Hibernate.
+
+🗄 Data Model
+
+The domain uses a One-to-Many relationship: one Student can enroll in multiple Course records, while each Course belongs to a single Student via a foreign key (student_id). Deleting a student automatically deletes their associated courses via JPA cascade and orphan-removal rules.
 
 erDiagram
     STUDENT ||--o{ COURSE : enrolls_in
@@ -110,14 +294,11 @@ erDiagram
         int credits
         int student_id FK
     }
-Implementation and request flow
-For a student creation request, the work passes through the application like this:
 
-Unable to render rich display
 
-svg element not in render tree
+🔄 Request Lifecycle & Implementation
 
-For more information, see https://docs.github.com/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams#creating-mermaid-diagrams
+The sequence diagram below illustrates how a POST /students request flows through authentication, validation, exception handling, and persistence:
 
 sequenceDiagram
     actor Client
@@ -128,9 +309,9 @@ sequenceDiagram
     participant Repository as StudentRepository
     participant Database as MySQL via JPA
 
-    Client->>Security: POST /students + JSON + credentials
+    Client->>Security: POST /students + JSON + Credentials
     Security->>Controller: Authenticated request
-    Controller->>Validation: Bind and validate name and email
+    Controller->>Validation: Bind and validate name & email
     alt Request is valid
         Validation->>Controller: Validated request
         Controller->>Repository: Save student
@@ -140,30 +321,57 @@ sequenceDiagram
         Controller-->>Client: 200 OK + JSON
     else Request is invalid
         Validation-->>Advice: Field validation errors
-        Advice-->>Client: 400 Bad Request + errors
+        Advice-->>Client: 400 Bad Request + Error JSON
     end
-The main implementation steps are:
 
-StudentManagementApplication is the Spring Boot entry point. Starting it creates the application context and configures the components declared in the project.
-Student and Course are JPA entities. Their fields represent persisted data, and their relationship describes how courses belong to students.
-StudentRepository and CourseRepository extend JpaRepository, which supplies common persistence operations. Method names in StudentRepository define exact and partial-match searches.
-HelloController maps HTTP methods and paths to Java methods. It calls repositories and returns response data or status codes such as 404 Not Found when a requested record does not exist.
-Student create and update requests use @Valid. Jakarta constraints check required fields and email format; GlobalExceptionHandler turns validation failures into a JSON object of field names and messages.
-SecurityConfig permits unauthenticated access only to GET /hello and requires HTTP Basic authentication for other requests.
-Spring Data pagination and sorting are demonstrated through dedicated student endpoints. The /students/page endpoint uses the standard page, size, and sort query parameters.
-Run the tests
+
+Key Components
+
+StudentManagementApplication: The Spring Boot entry point that initializes the application context.
+
+Student & Course: JPA entities defining persisted fields and the @OneToMany / @ManyToOne mapping.
+
+StudentRepository & CourseRepository: Extend JpaRepository to provide standard CRUD operations alongside derived query methods for exact and partial searches.
+
+HelloController: Maps HTTP routes to Java handlers and returns appropriate HTTP status codes (e.g., 200 OK, 404 Not Found).
+
+GlobalExceptionHandler: Intercepts @Valid Jakarta Bean Validation failures and transforms them into clean JSON error maps.
+
+SecurityConfig: Configures HTTP Basic authentication, permitting unauthenticated access exclusively to GET /hello.
+
+🧪 Running Tests
+
+Execute the automated test suite using the Maven Wrapper:
+
+Windows (PowerShell):
+
 .\mvnw.cmd test
-The tests cover application context startup, the public hello endpoint, and validation of invalid student data. Since the application uses MySQL, make sure its configured database is reachable when running the tests.
 
-Course concepts and learning outcomes
-This project practices the following concepts:
 
-Building and running a Java application with Maven and Spring Boot.
-Designing REST endpoints with Spring MVC annotations and HTTP methods.
-Modeling relational data with JPA entities and a one-to-many relationship.
-Using Spring Data repositories for CRUD operations, derived queries, pagination, and sorting.
-Persisting application data in MySQL through Hibernate.
-Validating request bodies and returning useful API error responses.
-Securing endpoints with Spring Security and HTTP Basic authentication.
-Testing application behavior with Spring Boot Test and MockMvc.
-After working through the project, a learner should be able to trace a request from an HTTP endpoint through a controller and repository to database persistence, and understand how validation, exception handling, security, and automated tests fit into a small Spring application.
+macOS / Linux:
+
+./mvnw test
+
+
+The test suite verifies application context startup, public access to /hello, and validation error handling for malformed student requests.
+
+[!IMPORTANT]
+Because the integration tests connect to MySQL, ensure your local MySQL instance is running and reachable before executing tests.
+
+🎯 Learning Outcomes
+
+Working through this project reinforces core backend engineering concepts in the Spring ecosystem:
+
+[x] Building and running a Java 21 application with Spring Boot and Maven Wrapper.
+
+[x] Designing RESTful endpoints with Spring MVC annotations and HTTP semantics.
+
+[x] Modeling relational data and cascading lifecycles with JPA/Hibernate.
+
+[x] Leveraging Spring Data JPA for CRUD, derived search queries, pagination, and sorting.
+
+[x] Enforcing input integrity with Jakarta Bean Validation and @RestControllerAdvice error handling.
+
+[x] Securing REST APIs with Spring Security and HTTP Basic Authentication.
+
+[x] Writing automated endpoint and validation tests using Spring Boot Test and MockMvc.
