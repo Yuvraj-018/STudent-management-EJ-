@@ -1,0 +1,15 @@
+package com.example.ucs067.studentmanagement.repository;
+
+import  com.example.ucs067.studentmanagement.Student;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+//Student → the entity this repository manages
+//Integer → the type of the entity's primary key (id)
+public interface    StudentRepository extends JpaRepository<Student, Integer> {
+    List<Student> findByName(String name);
+
+    List<Student> findByNameContaining(String keyword);
+
+    List<Student> findByEmail(String email);
+}
